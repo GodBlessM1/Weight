@@ -1,0 +1,105 @@
+{
+  "entities": {
+    "users": {
+      "title": "User Profile",
+      "description": "Stores user personal information, body metrics, and goals.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "gender": { "type": "string", "enum": ["male", "female", "other"] },
+        "birthDate": { "type": "string", "format": "date" },
+        "height": { "type": "number", "description": "Height in cm" },
+        "initialWeight": { "type": "number", "description": "Starting weight in kg" },
+        "waist": { "type": "number", "description": "Waist circumference in cm" },
+        "neck": { "type": "number", "description": "Neck circumference in cm" },
+        "hip": { "type": "number", "description": "Hip circumference in cm (optional)" },
+        "activityLevel": { "type": "string", "enum": ["sedentary", "light", "moderate", "active", "very_active"] },
+        "targetWeight": { "type": "number" },
+        "targetBodyFat": { "type": "number" },
+        "targetDate": { "type": "string", "format": "date" },
+        "goalType": { "type": "string", "enum": ["lose_weight", "gain_muscle", "maintain", "shape"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "gender", "birthDate", "height", "initialWeight", "activityLevel"]
+    },
+    "weightLogs": {
+      "title": "Weight Log",
+      "description": "Daily weight entries for tracking progress.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "weight": { "type": "number" },
+        "date": { "type": "string", "format": "date" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "weight", "date"]
+    },
+    "foodLogs": {
+      "title": "Food Log",
+      "description": "Daily food intake entries.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "foodName": { "type": "string" },
+        "calories": { "type": "number" },
+        "protein": { "type": "number" },
+        "carbs": { "type": "number" },
+        "fat": { "type": "number" },
+        "date": { "type": "string", "format": "date" },
+        "mealType": { "type": "string", "enum": ["breakfast", "lunch", "dinner", "snack"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "foodName", "calories", "date"]
+    },
+    "exerciseLogs": {
+      "title": "Exercise Log",
+      "description": "Daily exercise entries.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "exerciseName": { "type": "string" },
+        "calories": { "type": "number" },
+        "duration": { "type": "number", "description": "Duration in minutes" },
+        "date": { "type": "string", "format": "date" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "exerciseName", "calories", "date"]
+    },
+    "chatMessages": {
+      "title": "Chat Message",
+      "description": "Messages for the AI Coach.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "model"] },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "text"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "users",
+      "description": "User profile document."
+    },
+    "/weightLogs/{logId}": {
+      "schema": "weightLogs",
+      "description": "Daily weight log entries."
+    },
+    "/foodLogs/{logId}": {
+      "schema": "foodLogs",
+      "description": "Daily food log entries."
+    },
+    "/exerciseLogs/{logId}": {
+      "schema": "exerciseLogs",
+      "description": "Daily exercise log entries."
+    },
+    "/chatMessages/{msgId}": {
+      "schema": "chatMessages",
+      "description": "AI Coach chat history."
+    }
+  }
+}

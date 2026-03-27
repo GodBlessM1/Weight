@@ -1,0 +1,5 @@
+{
+  "name": "SmartWeight",
+  "description": "SmartWeight: 科学、个性化、动态调整的体重管理专家。专为中国用户优化，支持 AI 饮食识别与智能教练。",
+  "requestFramePermissions": ["camera"]
+}

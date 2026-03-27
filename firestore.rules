@@ -1,0 +1,147 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: userId (uid)
+    // Fields:
+    //   - uid: string (required)
+    //   - displayName: string
+    //   - email: string
+    //   - gender: string (male/female/other)
+    //   - birthDate: string (YYYY-MM-DD)
+    //   - height: number
+    //   - initialWeight: number
+    //   - waist: number
+    //   - neck: number
+    //   - hip: number (optional)
+    //   - activityLevel: string
+    //   - targetWeight: number
+    //   - targetBodyFat: number
+    //   - targetDate: string
+    //   - goalType: string
+    //   - createdAt: string
+    //
+    // Collection: weightLogs
+    // Fields: uid, weight, date, createdAt
+    //
+    // Collection: foodLogs
+    // Fields: uid, foodName, calories, protein, carbs, fat, date, mealType, createdAt
+    //
+    // Collection: exerciseLogs
+    // Fields: uid, exerciseName, calories, duration, date, createdAt
+    //
+    // Collection: chatMessages
+    // Fields: uid, role, text, createdAt
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    function requestUidMatches() {
+      return isAuthenticated() && request.auth.uid == request.resource.data.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function isValidDate(dateStr) {
+      return dateStr is string && dateStr.matches("^\\d{4}-\\d{2}-\\d{2}$");
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+    function isValidUser(data) {
+      return data.uid is string &&
+             data.gender in ['male', 'female', 'other'] &&
+             data.height is number && data.height > 0 &&
+             data.initialWeight is number && data.initialWeight > 0 &&
+             data.waist is number && data.waist > 0 &&
+             data.neck is number && data.neck > 0 &&
+             data.activityLevel in ['sedentary', 'light', 'moderate', 'active', 'very_active'];
+    }
+
+    function isValidWeightLog(data) {
+      return data.uid is string &&
+             data.weight is number && data.weight > 0 &&
+             isValidDate(data.date);
+    }
+
+    function isValidFoodLog(data) {
+      return data.uid is string &&
+             data.foodName is string && data.foodName.size() > 0 &&
+             data.calories is number && data.calories >= 0 &&
+             isValidDate(data.date);
+    }
+
+    function isValidExerciseLog(data) {
+      return data.uid is string &&
+             data.exerciseName is string && data.exerciseName.size() > 0 &&
+             data.calories is number && data.calories >= 0 &&
+             isValidDate(data.date);
+    }
+
+    function isValidChatMessage(data) {
+      return data.uid is string &&
+             data.role in ['user', 'model'] &&
+             data.text is string && data.text.size() > 0;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (request.auth.token.email == "zhaoyuc0412@gmail.com" && request.auth.token.email_verified == true);
+    }
+
+    match /access_keys/{keyId} {
+      allow read, write: if true;
+    }
+
+    match /users/{userId} {
+      allow read, write: if true;
+    }
+
+    match /weightLogs/{logId} {
+      allow read, write: if true;
+    }
+
+    match /foodLogs/{logId} {
+      allow read, write: if true;
+    }
+
+    match /exerciseLogs/{logId} {
+      allow read, write: if true;
+    }
+
+    match /chatMessages/{msgId} {
+      allow read, write: if true;
+    }
+
+    // Default deny
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}
